@@ -5,15 +5,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const FILE_NAME = 'POSTS.json';
-const POST_COUNT = 4;
+const MAX_POSTS = 4;
 const URL_PREFIX = 'https://x.com/';
 
-// Returns what is wrong with the parsed list, or null when it is fine.
-function findProblem(posts: unknown): string | null {
-  if (!Array.isArray(posts)) return 'expected a JSON array';
-  if (posts.length !== POST_COUNT) return `expected ${POST_COUNT} URLs, found ${posts.length}`;
+// Expects {"posts": [url, ...]}. Returns what is wrong with the parsed file, or null when it is fine.
+function findProblem(data: unknown): string | null {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return 'expected a JSON object with a "posts" list';
+  const posts = (data as { posts?: unknown }).posts;
+  if (!Array.isArray(posts)) return '"posts" must be a list of URLs';
+  if (posts.length < 1 || posts.length > MAX_POSTS) return `expected 1 to ${MAX_POSTS} URLs in "posts", found ${posts.length}`;
   const bad = posts.findIndex((post) => typeof post !== 'string' || !post.startsWith(URL_PREFIX) || !URL.canParse(post));
-  return bad === -1 ? null : `entry ${bad + 1} is not a URL starting with ${URL_PREFIX}`;
+  return bad === -1 ? null : `"posts" entry ${bad + 1} is not a URL starting with ${URL_PREFIX}`;
 }
 
 async function main(): Promise<void> {
