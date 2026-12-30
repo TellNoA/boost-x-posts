@@ -6,13 +6,14 @@ import { join } from 'node:path';
 
 const FILE_NAME = 'POSTS.json';
 const POST_COUNT = 4;
+const URL_PREFIX = 'https://x.com/';
 
 // Returns what is wrong with the parsed list, or null when it is fine.
 function findProblem(posts: unknown): string | null {
   if (!Array.isArray(posts)) return 'expected a JSON array';
   if (posts.length !== POST_COUNT) return `expected ${POST_COUNT} URLs, found ${posts.length}`;
-  const bad = posts.findIndex((post) => typeof post !== 'string' || !/^https?:\/\//.test(post) || !URL.canParse(post));
-  return bad === -1 ? null : `entry ${bad + 1} is not a URL string`;
+  const bad = posts.findIndex((post) => typeof post !== 'string' || !post.startsWith(URL_PREFIX) || !URL.canParse(post));
+  return bad === -1 ? null : `entry ${bad + 1} is not a URL starting with ${URL_PREFIX}`;
 }
 
 async function main(): Promise<void> {
